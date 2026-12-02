@@ -19,6 +19,7 @@ let reward = null;
 let selected = null;
 let answered = false;
 let solved = false;
+let failurePenalty = null;
 let questionIndex = 0;
 let previousFocus = null;
 let rewardChestId = null;
@@ -124,6 +125,7 @@ function renderAnswers() {
   selected = null;
   answered = false;
   solved = false;
+  failurePenalty = null;
   el('networkFeedback').hidden = true;
   el('networkConfirm').disabled = true;
   el('networkConfirm').textContent = 'Confirmar resposta';
@@ -179,7 +181,10 @@ game.onChestChallenge = (openChest, chestId) => {
 el('networkConfirm').addEventListener('click', () => {
   if (!reward) return;
   if (answered) {
-    if (!solved) { renderAnswers(); el('networkAnswers').firstElementChild.focus(); return; }
+    if (!solved) {
+      if (failurePenalty?.type === 'floor-reset') { reward = null; closeChallenge(); return; }
+      renderAnswers(); el('networkAnswers').firstElementChild.focus(); return;
+    }
     const openChest = reward;
     const knowledge = game.networkKnowledge;
     // Consome o callback antes de abrir o baú, inclusive em cliques repetidos.
@@ -195,6 +200,7 @@ el('networkConfirm').addEventListener('click', () => {
   answered = true;
   const q = questions[questionIndex];
   solved = selected === q.correct;
+  failurePenalty = solved ? null : game.applyChestFailurePenalty();
   const granted = solved && game.rewardCorrectAnswer(rewardChestId, 'network-'+questionIndex);
   showAnswerEffect(solved, granted);
   [...el('networkAnswers').children].forEach((button, i) => {
@@ -204,9 +210,9 @@ el('networkConfirm').addEventListener('click', () => {
     if (i === q.correct) button.textContent += ' ✓ Correta';
     else if (i === selected) button.textContent += ' ✕ Incorreta';
   });
-  el('networkFeedback').textContent = `${solved ? 'Selo decifrado!' : 'O selo permanece fechado. Leia a explicação e tente novamente.'} ${q.explanation}`;
+  el('networkFeedback').textContent = `${solved ? 'Selo decifrado!' : `Resposta errada. ${failurePenalty?.message || 'Uma penalidade foi aplicada.'}`} ${q.explanation}`;
   el('networkFeedback').hidden = false;
-  el('networkConfirm').textContent = solved ? 'Receber tesouro e continuar' : 'Tentar novamente';
+  el('networkConfirm').textContent = solved ? 'Receber tesouro e continuar' : failurePenalty?.type === 'floor-reset' ? 'Continuar no primeiro andar' : 'Tentar novamente';
 });
 el('networkLeave').addEventListener('click', closeChallenge);
 el('networkModal').addEventListener('keydown', event => {
