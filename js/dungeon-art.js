@@ -2,6 +2,29 @@
 (function(global){
   'use strict';
   const cache=new Map();
+  const atlasImage=new Image(),fireSheet=new Image(),heroSheet=new Image(),scenerySheet=new Image();let atlasCanvas=null;
+  atlasImage.onload=()=>{atlasCanvas=document.createElement('canvas');atlasCanvas.width=atlasImage.naturalWidth;atlasCanvas.height=atlasImage.naturalHeight;atlasCanvas.getContext('2d').drawImage(atlasImage,0,0)};
+  atlasImage.src='assets/atlas-masmorra.png?v=texture-fix-1';
+  fireSheet.src='assets/sprites-tochas-fogo.png?v=fire-animation-1';
+  heroSheet.onload=()=>['knight','mage','archer'].forEach(drawHeroPortraitFromSheet);
+  heroSheet.src='assets/sprites-personagens-rpg.png?v=hero-sprites-1';
+  scenerySheet.src='assets/sprites-cenarios-masmorra.png?v=scenery-1';
+  const atlasSprites={
+    floors:[[20,62,110,120],[20,62,110,120],[20,62,110,120],[20,62,110,120],[384,62,111,120],[20,62,110,120],[20,62,110,120],[20,62,110,120]],
+    wall:[505,62,125,120],edge:[505,62,125,120],obstacle:[525,275,100,160],chest:[1238,315,84,122],open:[1335,315,84,122],torch:[946,286,69,122],stairs:[1070,715,112,150],trapSpikes:[754,522,130,103],trapRing:[896,526,110,100],trapPlate:[1018,526,94,94]
+  };
+  const scenerySprites={
+    redBanner:[16,261,96,138,15,23,-0.5,-7],cage:[221,235,76,166,17,25,-.5,-9],statue:[306,250,74,151,17,24,-.5,-8],hoodedStatue:[383,249,81,153,17,24,-.5,-8],gargoyle:[475,257,82,144,18,23,-1,-7],pillar:[576,251,66,149,14,25,1,-9],
+    stonePile:[18,467,91,111,22,20,-3,-4],debris:[142,495,77,84,22,18,-3,-2],bones:[245,495,48,63,18,13,-1,2],redMushrooms:[374,466,58,94,13,18,1,-2],purpleMushrooms:[458,471,50,46,14,16,1,0],web:[532,472,84,88,20,20,-2,-2],barrel:[1271,278,57,123,14,20,1,-4],shelf:[1445,276,75,125,17,21,-.5,-5],portalSigil:[1212,468,107,110,16,16,0,0]
+  };
+  function drawAtlasSprite(ctx,kind,sx,sy,variant=0){if(!atlasCanvas)return false;let source;if(kind==='floor'||kind==='passage')source=atlasSprites.floors[variant%atlasSprites.floors.length];else source=atlasSprites[kind];if(!source)return false;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(atlasCanvas,source[0],source[1],source[2],source[3],Math.floor(sx),Math.floor(sy),16,16);ctx.restore();return true}
+  function drawScenery(ctx,kind,x,y,alpha=1){if(!scenerySheet.complete||!scenerySheet.naturalWidth)return false;const source=scenerySprites[kind];if(!source)return false;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=alpha;ctx.drawImage(scenerySheet,source[0],source[1],source[2],source[3],Math.floor(x+source[6]),Math.floor(y+source[7]),source[4],source[5]);ctx.restore();return true}
+  function drawAtlasTorch(ctx,x,y,time,seed){if(!fireSheet.complete||!fireSheet.naturalWidth)return false;const frame=Math.floor((time*8+seed)%6),flameCenters=[28,30,30,31.5,34.5,38],flameX=x+8-flameCenters[frame]*14/58;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(fireSheet,1416,245,50,63,Math.floor(x+1),Math.floor(y+2),14,14);ctx.drawImage(fireSheet,28+frame*68,196,58,50,Math.floor(flameX),Math.floor(y-12),14,14);ctx.restore();return true}
+  function drawMagicFire(ctx,x,y,time,alpha=1){if(!fireSheet.complete||!fireSheet.naturalWidth)return false;const frame=Math.floor(time*10)%3;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=alpha;ctx.drawImage(fireSheet,1245+frame*92,860,80,115,Math.floor(x-14),Math.floor(y-18),28,34);ctx.restore();return true}
+  const heroFrames={knight:{rows:[78,174,266],height:86,walk:[410,472,540,610,677],attack:[758,844,930,1006],attackWidth:76},mage:{rows:[428,524,616],height:86,walk:[411,475,541,610,674],attack:[766,839,930,1003],attackWidth:74},archer:{rows:[768,849,928],height:78,walk:[413,482,545,613,679],attack:[763,850,930,1016],attackWidth:78}};
+  function heroSource(classId,pose,time,facing,progress){const config=heroFrames[classId]||heroFrames.knight,row=facing==='up'?2:facing==='down'?0:1;let x=210,width=58;if(pose==='walk')x=config.walk[Math.floor(time*10)%config.walk.length];else if(pose==='attack'){x=config.attack[Math.min(3,Math.floor(Math.max(0,Math.min(1,progress))*4))];width=config.attackWidth}else if(pose==='hurt')x=1115;else x=210+(Math.floor(time*3)%3)*68;return{x,y:config.rows[row],width,height:config.height,flip:facing==='left'}}
+  function drawHeroPortraitFromSheet(classId){if(!heroSheet.complete||!heroSheet.naturalWidth)return;const target=document.getElementById(classId+'Sprite');if(!target)return;const portrait=target.getContext('2d'),frame=heroSource(classId,'idle',.3,'down',0);portrait.clearRect(0,0,target.width,target.height);portrait.imageSmoothingEnabled=false;portrait.drawImage(heroSheet,frame.x,frame.y,frame.width,frame.height,12,3,72,106)}
+  function drawSheetHero(ctx,x,y,classId,pose,time,facing,progress){if(!heroSheet.complete||!heroSheet.naturalWidth)return false;const frame=heroSource(classId,pose,time,facing,progress);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));if(frame.flip)ctx.scale(-1,1);ctx.drawImage(heroSheet,frame.x,frame.y,frame.width,frame.height,-8,-14,16,22);ctx.restore();return true}
   const hash=(x,y)=>((Math.imul(x+17,374761393)^Math.imul(y+31,668265263))>>>0);
   function sprite(kind,variant){
     const key=kind+':'+variant;
@@ -125,18 +148,20 @@
     }
     cache.set(key,tile);return tile;
   }
-  function draw(ctx,kind,x,y,sx,sy){const variant=hash(x,y)%24;ctx.drawImage(sprite(kind,variant),Math.floor(sx),Math.floor(sy),16,16)}
+  function draw(ctx,kind,x,y,sx,sy){const variant=hash(x,y)%24;if(drawAtlasSprite(ctx,kind,sx,sy,variant))return;ctx.drawImage(sprite(kind,variant),Math.floor(sx),Math.floor(sy),16,16)}
   function torch(ctx,x,y,time,seed){
     const flick=Math.sin(time*7+seed)*.8+Math.sin(time*13+seed)*.3;
     const glow=ctx.createRadialGradient(x+8,y+5,1,x+8,y+5,36+flick);
     glow.addColorStop(0,'rgba(255,205,119,.28)');glow.addColorStop(.35,'rgba(231,159,66,.14)');glow.addColorStop(1,'rgba(220,148,61,0)');
     ctx.fillStyle=glow;ctx.fillRect(x-30,y-32,76,76);
+    if(drawAtlasTorch(ctx,x,y,time,seed))return;
     const p=(dx,dy,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.floor(x+dx),Math.floor(y+dy),w,h)};
     p(4,12,9,2,'#10262a');p(7,6,2,7,'#a08247');p(5,10,6,1,'#d2ad63');
     for(const dx of [4,8,11]){p(dx,5,1,6,'#e3ce94');p(dx,3+flick,2,3,'#e99739');p(dx,2+flick,1,3,'#fff0ad')}
     if(Math.floor(time*3+seed)%4===0)p(8+Math.sin(time)*3,1-(time*4+seed)%7,1,1,'#e4b568');
   }
   function hero(ctx,x,y,classId,pose='idle',time=0,facing='down',attackProgress=0){
+    if(drawSheetHero(ctx,x,y,classId,pose,time,facing,attackProgress))return;
     const walking=pose==='walk',attack=pose==='attack',hurt=pose==='hurt',step=walking?Math.sin(time*11):0;
     const bob=walking?Math.round(Math.sin(time*22)*1):pose==='idle'?Math.round(Math.sin(time*3)*.35):0;
     ctx.fillStyle='rgba(3,12,17,.5)';ctx.beginPath();ctx.ellipse(x,y+6,7,2.5,0,0,Math.PI*2);ctx.fill();
@@ -177,5 +202,5 @@
     if(hurt){ctx.fillStyle='rgba(255,94,83,.38)';ctx.fillRect(-7,-9,14,15)}
     ctx.restore();
   }
-  global.DungeonArt=Object.freeze({draw,torch,hero});
+  global.DungeonArt=Object.freeze({draw,torch,hero,drawMagicFire,drawScenery});
 })(window);

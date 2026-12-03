@@ -57,7 +57,7 @@
         <p class="screen-eyebrow">Ajuste sua experiência</p><h2 id="settingsTitle">Configurações</h2>
         <label class="setting-row" for="volumeControl"><span><strong>Volume</strong><small>Áudio e efeitos</small></span><span class="volume-control"><input id="volumeControl" type="range" min="0" max="100" value="45"><output id="volumeValue">45%</output></span></label>
         <div class="setting-row"><span><strong>Tela cheia</strong><small>Expandir para a tela inteira</small></span><button class="toggle-button" id="fullscreenToggle" type="button" aria-pressed="false"><span></span><b>Desativada</b></button></div>
-        <div class="setting-row"><span><strong>Tecla de ataque</strong><small>Clique esquerdo também ataca</small></span><button class="keybind-button" id="attackKeyButton" type="button">F</button></div>
+        <div class="setting-row"><span><strong>Tecla de ataque</strong><small>Clique esquerdo também ataca · F defesa · H poção</small></span><button class="keybind-button" id="attackKeyButton" type="button">J</button></div>
         <div class="panel-actions"><button class="text-button" data-action="back">← Voltar</button><button class="ornate-button" data-action="back">Concluído <span>›</span></button></div>
       </div>
     </section>
@@ -113,16 +113,16 @@
           <div class="item-actions shop-actions"><button class="text-button" type="button" data-action="close-rpg-modal">Fechar loja</button><button class="ornate-button" type="button" data-action="shop-next-floor">Ir para o próximo andar <span>›</span></button></div>
         </div>
       </section>
-      <div class="movement-hint">E INTERAGIR / <b id="interactionTarget">BAÚ / ESCADAS</b> <span>·</span> WASD / SETAS <span>·</span> MOVER <span>·</span> CLIQUE / <b id="attackKeyHint">F</b> ATACAR <span>·</span> 1–4 HABILIDADES <span>·</span> ESPAÇO ESQUIVAR</div>
+      <div class="movement-hint">E INTERAGIR / <b id="interactionTarget">BAÚ / PORTAL</b> <span>·</span> WASD / SETAS <span>·</span> MOVER <span>·</span> CLIQUE / <b id="attackKeyHint">J</b> ATACAR <span>·</span> F DEFENDER <span>·</span> H POÇÃO <span>·</span> 1–4 HABILIDADES <span>·</span> ESPAÇO ESQUIVAR</div>
     </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <footer class="game-footer"><span>VERSÃO 0.1 · PRÓLOGO</span><span>◆</span><span>UMA NOVA LENDA COMEÇA</span></footer>
   </main>
-  <script src="js/dungeon-art.js"></script>
+  <script src="js/dungeon-art.js?v=portal-exit-1"></script>
   <script src="js/monster-walk-frames.js?v=directional-walk-2"></script>
-  <script src="js/game.js?v=monster-directional-walk-2"></script>
-  <script src="js/main.js"></script>
+  <script src="js/game.js?v=dungeon-monster-attacks-1"></script>
+  <script src="js/main.js?v=potion-guard-hotkeys-1"></script>
   <script src="script.js"></script>
 </body>
 </html>
